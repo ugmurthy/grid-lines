@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@ugm/grid-lines · Canvas examples</title>
+<style>
+  :root { font-family: system-ui, sans-serif; color: #182b35; background: #eef1f0; }
+  body { max-width: 1100px; margin: auto; padding: 32px; }
+  h1 { margin-bottom: 8px; }
+  p { line-height: 1.6; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  section { background: white; padding: 20px; border-radius: 12px; min-width: 0; }
+  h2 { font-size: 18px; }
+  canvas { display: block; width: 100%; height: auto; }
+  output { display: block; margin-top: 16px; font-size: 14px; }
+</style>
+<h1>Drawing grids, without the app</h1>
+<p>Plain browser ES modules. No framework, network images, or runtime dependencies.</p>
+<main>
+  <section><h2>Outside labels · blank template</h2><canvas id="outside" aria-label="Blank grid with outside labels"></canvas><output id="outside-info"></output></section>
+  <section><h2>Inside labels · inverted diagonals</h2><canvas id="inside" aria-label="Gradient image with inside labels and diagonals"></canvas><output id="inside-info"></output></section>
+  <section><h2>Hidden grid · alignment retained</h2><canvas id="hidden" aria-label="Image with only alignment markers"></canvas><output id="hidden-info"></output></section>
+</main>
+<script type="module">
+  // Bundler consumers: import { renderGridCanvas } from '@ugm/grid-lines'
+  // This offline example uses the equivalent relative package entry.
+  import { renderGridCanvas } from '../dist/index.js'
+
+  // A generated image keeps this example offline and safe for PNG export.
+  const source = document.createElement('canvas')
+  source.width = 357
+  source.height = 267
+  const ctx = source.getContext('2d')
+  const gradient = ctx.createLinearGradient(0, 0, 357, 267)
+  gradient.addColorStop(0, '#173c70')
+  gradient.addColorStop(1, '#ebac65')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, 357, 267)
+
+  const options = { blankWidth: 357, blankHeight: 267, horizontalSpacing: 80, verticalSpacing: 100, labelFontSize: 12 }
+  for (const [id, image, settings] of [
+    ['outside', null, options],
+    ['inside', source, { ...options, labelPlacement: 'inside', labelCorner: 'bottom-right', labelColor: '#911640', showDiagonalGrid: true }],
+    ['hidden', source, { ...options, labelPlacement: 'inside', showGrid: false }],
+  ]) {
+    const info = renderGridCanvas(document.getElementById(id), image, settings)
+    document.getElementById(`${id}-info`).textContent = `${info.columnCount} columns × ${info.rowCount} rows · ${info.outputWidth} × ${info.outputHeight}px`
+  }
+  document.documentElement.dataset.ready = 'true'
+</script>
+</html>

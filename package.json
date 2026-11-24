@@ -1,0 +1,56 @@
+{
+  "name": "@ugm/grid-lines",
+  "version": "0.1.0",
+  "description": "Dependency-free Canvas grids for images and drawing templates, extracted from artapp.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "NOTICE.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ugmurthy/grid-lines.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ugmurthy/grid-lines/issues"
+  },
+  "homepage": "https://github.com/ugmurthy/grid-lines#readme",
+  "keywords": [
+    "canvas",
+    "grid",
+    "drawing",
+    "image",
+    "gridlines"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "npm run build && node --test test/*.test.js",
+    "test:types": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types.ts",
+    "check": "npm test && npm run test:types",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "typescript": "^7.0.2"
+  }
+}
