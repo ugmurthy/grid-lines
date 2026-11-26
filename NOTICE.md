@@ -12,5 +12,6 @@ The owner subsequently approved releasing this extracted package as
 for the copyright notice and license grant. This does not change the licensing
 of the remaining artapp application.
 
-The package remains `private: true` solely to prevent publication before an
-explicit release decision. npm scope ownership/access must still be verified.
+The package is configured for public npm publication. npm scope ownership/access
+must still be verified by the publisher; see the publishing instructions in
+[README.md](README.md#publishing-to-npm).

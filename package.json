@@ -2,7 +2,6 @@
   "name": "@ugm/grid-lines",
   "version": "0.1.0",
   "description": "Dependency-free Canvas grids for images and drawing templates, extracted from artapp.",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -47,6 +46,7 @@
     "test": "npm run build && node --test test/*.test.js",
     "test:types": "tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext --target ES2022 test/types.ts",
     "check": "npm test && npm run test:types",
+    "prepublishOnly": "npm run check",
     "prepack": "npm run build"
   },
   "devDependencies": {

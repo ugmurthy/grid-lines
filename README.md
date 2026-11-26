@@ -5,12 +5,10 @@ templates. Extracted from [artapp's GridWright](https://github.com/ugmurthy/arta
 without React, upload controls, analytics, or backend code. Includes TypeScript
 declarations; ships native ES modules (no separate CommonJS build).
 
-**MIT licensed; not published.** The owner approved the name `@ugm/grid-lines`
-and [MIT License](LICENSE). That name returned npm E404 on 2026-11-24, meaning
-it is not publicly registered; this is not a reservation or proof of scope access.
-This orb is not logged into npm, so ownership/publish access to `@ugm` remains
-unverified. `private: true` deliberately prevents publication until an explicit
-release decision. See [NOTICE.md](NOTICE.md) for source provenance.
+**MIT licensed.** Prepared for public npm publication as `@ugm/grid-lines`.
+See [Publishing to npm](#publishing-to-npm) for the local release procedure and
+[NOTICE.md](NOTICE.md) for source provenance. Preparing this repository does not
+publish a release or verify npm scope access.
 
 ## Try locally
 
@@ -153,13 +151,83 @@ consumer TypeScript, render through its installed browser entry, and check PNG
 round trips, geometry, labels/corners, markers, image inputs, clipping, and
 normalization. No npm authentication is needed and no publication occurs.
 
-## Before publishing
+## Publishing to npm
 
-1. Verify ownership/publish access to the `@ugm` scope using the intended npm
-   account, and recheck `@ugm/grid-lines` immediately before release.
-2. MIT licensing is approved and LICENSE ships in the tarball. Retain its
-   copyright and permission notice when redistributing the package.
-3. Remove `private: true` only after an explicit release decision. Review version, README and tarball with
-   `npm run check` and `npm pack --dry-run`. Ensure no app code or credentials ship.
-4. Publication is a separate, explicit owner action. Nothing here publishes or
-   creates a release automatically.
+Publish from your local clone using Node 22+ and a current npm CLI. The initial
+version is `0.1.0`; publication is a separate, manual action, not a Git push hook.
+
+### 1. Prepare and inspect the release
+
+Clone this repository (or run `git pull --ff-only` in an existing clean clone):
+
+```sh copy Copy Release Preparation
+git clone https://github.com/ugmurthy/grid-lines.git
+cd grid-lines
+npm ci
+npx playwright install chromium
+npm run check
+npm pack --dry-run
+```
+
+The tarball should contain only `dist/index.js`, `dist/index.d.ts`,
+`examples/index.html`, `package.json`, `README.md`, `LICENSE`, and `NOTICE.md`.
+Source files, tests, development dependencies, and local credentials must not
+ship. Retain the MIT license and source notice when redistributing the package.
+
+`prepack` builds the distribution automatically. `prepublishOnly` runs the full
+JavaScript, browser-consumer, and TypeScript checks before `npm publish`, including
+its dry run. Install Chromium as above, or set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chrome executable. Do not
+use `--ignore-scripts` for a release: it bypasses these safeguards.
+
+### 2. Authenticate and confirm scope access
+
+```sh copy Copy npm Login
+npm login --registry=https://registry.npmjs.org/
+npm whoami --registry=https://registry.npmjs.org/
+npm view @ugm/grid-lines versions --json --registry=https://registry.npmjs.org/
+```
+
+You must own the npm user scope `@ugm`, or have permission to publish packages in
+the npm organization `ugm`. A GitHub account or repository with a similar name
+does not grant npm scope access. If you do not control `@ugm`, obtain access
+before publishing, or choose a scope you control and update package metadata,
+imports, tests, and documentation consistently.
+
+An E404 from `npm view` means no package is publicly visible to that request;
+it does **not** reserve the name or prove that you can publish it. If versions
+are listed, verify this is your package and that the intended version is unused.
+Complete npm's browser authentication and any two-factor authentication prompts;
+never commit npm tokens or put them in this repository.
+
+### 3. Dry-run, then publish
+
+```sh copy Copy Publish Dry Run
+npm publish --dry-run --access public --registry=https://registry.npmjs.org/
+```
+
+Review the checks and file list. A dry run does not upload anything and does not
+prove authentication, scope permissions, or version availability. When ready,
+run the actual publish command yourself:
+
+```sh copy Copy npm Publish
+npm publish --access public --registry=https://registry.npmjs.org/
+```
+
+`publishConfig` already selects public access and the npm registry; the explicit
+flags make the destination clear. After publishing, verify the release:
+
+```sh copy Copy Verify npm Release
+npm view @ugm/grid-lines version dist.tarball --registry=https://registry.npmjs.org/
+```
+
+Consumers can then install it with `npm install @ugm/grid-lines`.
+
+### Later releases
+
+Never reuse a published name/version pair, even after unpublishing. Start from a
+clean, up-to-date clone and use `npm version patch` (or `minor` / `major` as
+appropriate) to update `package.json` and `package-lock.json` together and create
+a version commit and tag. Repeat the checks, inspection, and publish procedure,
+then push the release commit and its version tag to origin. Publishing on npm
+and pushing Git changes are separate operations.
